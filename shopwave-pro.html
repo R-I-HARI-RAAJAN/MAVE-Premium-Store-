@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAVE — Premium Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #F5F0E8;
+  --ink: #1A1714;
+  --gold: #C9A84C;
+  --gold-light: #E8D5A3;
+  --muted: #8A8278;
+  --border: rgba(26,23,20,0.12);
+  --white: #FDFBF7;
+  --surface: #EDE8DF;
+  --danger: #C0392B;
+  font-size: 16px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Grain overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.5;
+}
+
+/* ─── HEADER ─── */
+header {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 3rem;
+  height: 72px;
+  background: rgba(245,240,232,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px; font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+}
+.logo span { color: var(--gold); }
+nav { display: flex; align-items: center; gap: 2rem; }
+nav a {
+  font-size: 12px; font-weight: 500; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted);
+  text-decoration: none; cursor: pointer;
+  transition: color .2s;
+}
+nav a:hover, nav a.active { color: var(--ink); }
+.cart-trigger {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink);
+  transition: background .2s, border-color .2s;
+}
+.cart-trigger:hover { background: var(--surface); border-color: var(--gold); }
+.cart-badge {
+  background: var(--gold); color: var(--white);
+  border-radius: 50%; width: 18px; height: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 500;
+}
+
+/* ─── HERO BAND ─── */
+.hero {
+  padding: 4rem 3rem 3rem;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  animation: fadeUp .6s ease both;
+}
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(52px, 8vw, 96px);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+.hero-title em { font-style: italic; color: var(--gold); }
+.hero-meta { text-align: right; }
+.hero-meta p { font-size: 12px; color: var(--muted); letter-spacing: 0.08em; }
+.hero-meta strong { font-family: 'DM Mono', monospace; font-size: 11px; }
+
+/* ─── FILTER BAR ─── */
+.filter-bar {
+  display: flex; align-items: center; gap: 0;
+  padding: 0 3rem;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.filter-btn {
+  padding: 1rem 1.5rem;
+  font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  font-weight: 500;
+  background: none; border: none; cursor: pointer;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  transition: color .2s, border-color .2s;
+}
+.filter-btn:hover { color: var(--ink); }
+.filter-btn.active { color: var(--ink); border-bottom-color: var(--gold); }
+.item-count {
+  margin-left: auto;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--muted);
+  padding: 0 0 0 2rem;
+  white-space: nowrap;
+}
+
+/* ─── PRODUCT GRID ─── */
+.grid-wrap { padding: 2.5rem 3rem; }
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2px;
+}
+
+.product-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .3s;
+  animation: fadeUp .5s ease both;
+}
+.product-card:hover { border-color: var(--gold); }
+.product-card:hover .card-actions { opacity: 1; transform: translateY(0); }
+.product-card:hover .product-img-inner { transform: scale(1.04); }
+
+.product-img {
+  height: 220px;
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+.product-img-inner {
+  font-size: 72px;
+  transition: transform .4s cubic-bezier(.25,.46,.45,.94);
+  user-select: none;
+}
+.product-tag {
+  position: absolute; top: 12px; left: 12px;
+  background: var(--ink); color: var(--cream);
+  font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 4px 10px;
+}
+
+.card-body { padding: 1.25rem; }
+.card-category {
+  font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 6px;
+}
+.card-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px; font-weight: 500;
+  line-height: 1.2; margin-bottom: 8px;
+}
+.card-footer-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 10px;
+}
+.card-price {
+  font-family: 'DM Mono', monospace;
+  font-size: 15px; font-weight: 400;
+}
+.card-rating {
+  font-size: 11px; color: var(--muted);
+  display: flex; align-items: center; gap: 4px;
+}
+.stars-gold { color: var(--gold); font-size: 12px; }
+
+.card-actions {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 12px 1.25rem;
+  background: var(--ink);
+  opacity: 0;
+  transform: translateY(100%);
+  transition: opacity .3s, transform .3s cubic-bezier(.25,.46,.45,.94);
+  display: flex; gap: 8px;
+}
+.btn-add {
+  flex: 1;
+  padding: 10px;
+  background: var(--gold);
+  color: var(--ink);
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  font-weight: 500; cursor: pointer;
+  transition: background .2s;
+}
+.btn-add:hover { background: var(--gold-light); }
+.btn-detail {
+  padding: 10px 14px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color .2s;
+}
+.btn-detail:hover { border-color: #fff; }
+
+/* ─── DETAIL VIEW ─── */
+.detail-view {
+  display: none;
+  padding: 3rem;
+  animation: fadeUp .4s ease both;
+}
+.back-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); cursor: pointer; background: none; border: none;
+  margin-bottom: 2.5rem;
+  transition: color .2s;
+}
+.back-link:hover { color: var(--ink); }
+.back-link svg { width: 14px; }
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5rem;
+  align-items: start;
+}
+.detail-img-wrap {
+  background: var(--surface);
+  aspect-ratio: 1;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 140px;
+  position: relative;
+}
+.detail-img-wrap::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold) 0%, transparent 100%);
+}
+
+.detail-info { padding-top: 1rem; }
+.detail-cat {
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 1rem;
+}
+.detail-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 400; line-height: 1.05;
+  margin-bottom: 1.5rem;
+}
+.detail-price-row {
+  display: flex; align-items: baseline; gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.detail-price {
+  font-family: 'DM Mono', monospace;
+  font-size: 28px;
+}
+.detail-rating {
+  font-size: 12px; color: var(--muted);
+  display: flex; align-items: center; gap: 6px;
+}
+.detail-desc {
+  font-size: 15px; line-height: 1.8; color: #5A5450;
+  margin-bottom: 2rem;
+}
+
+.qty-label {
+  font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 10px;
+}
+.qty-control {
+  display: flex; align-items: center;
+  border: 1px solid var(--border);
+  width: fit-content; margin-bottom: 1.5rem;
+}
+.qty-btn {
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  background: none; border: none; cursor: pointer;
+  font-size: 20px; color: var(--ink);
+  transition: background .15s;
+}
+.qty-btn:hover { background: var(--surface); }
+.qty-num {
+  width: 52px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 15px;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 16px;
+  background: var(--ink); color: var(--cream);
+  border: 1px solid var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+  font-weight: 500; cursor: pointer;
+  transition: background .25s, color .25s;
+  margin-bottom: 10px;
+}
+.btn-primary:hover { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+
+.detail-specs {
+  margin-top: 2rem; padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+.spec-row {
+  display: flex; justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.spec-label { color: var(--muted); letter-spacing: 0.06em; }
+.spec-val { font-family: 'DM Mono', monospace; font-size: 12px; }
+
+/* ─── CART VIEW ─── */
+.cart-view {
+  display: none;
+  padding: 3rem;
+  animation: fadeUp .4s ease both;
+}
+.cart-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 3rem;
+  align-items: start;
+}
+.section-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px; font-weight: 400;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.cart-item {
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  gap: 1.5rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+  animation: fadeUp .3s ease both;
+}
+.ci-thumb {
+  width: 80px; height: 80px;
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+}
+.ci-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px; font-weight: 500; margin-bottom: 4px;
+}
+.ci-cat { font-size: 11px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+.ci-qty { font-size: 12px; color: var(--muted); margin-top: 8px; font-family: 'DM Mono', monospace; }
+.ci-right { text-align: right; }
+.ci-price { font-family: 'DM Mono', monospace; font-size: 15px; margin-bottom: 10px; }
+.ci-remove {
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); cursor: pointer; background: none; border: none;
+  transition: color .2s;
+}
+.ci-remove:hover { color: var(--danger); }
+
+.cart-empty {
+  text-align: center; padding: 5rem 2rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px; font-weight: 300; color: var(--muted);
+}
+
+.order-summary {
+  background: var(--white);
+  border: 1px solid var(--border);
+  padding: 2rem;
+  position: sticky; top: 100px;
+}
+.summary-title {
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 1.5rem;
+}
+.summary-line {
+  display: flex; justify-content: space-between;
+  font-size: 13px; padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.summary-line:last-of-type { border-bottom: none; }
+.summary-line .label { color: var(--muted); }
+.summary-line .val { font-family: 'DM Mono', monospace; font-size: 12px; }
+.summary-total {
+  display: flex; justify-content: space-between;
+  padding: 1.25rem 0 0;
+  margin-top: 0.5rem;
+  border-top: 2px solid var(--ink);
+}
+.summary-total .label { font-weight: 500; letter-spacing: 0.04em; }
+.summary-total .val { font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 500; }
+.shipping-note {
+  font-size: 11px; color: var(--gold); margin: 12px 0 1.5rem;
+  letter-spacing: 0.06em;
+}
+
+/* ─── TOAST ─── */
+.toast {
+  position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--ink); color: var(--cream);
+  padding: 14px 28px;
+  font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s, transform .3s;
+  z-index: 999;
+  display: flex; align-items: center; gap: 10px;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  header { padding: 0 1.25rem; }
+  nav { display: none; }
+  .hero { padding: 2rem 1.25rem 2rem; }
+  .filter-bar { padding: 0 1.25rem; }
+  .grid-wrap { padding: 1.5rem 1.25rem; }
+  .detail-view, .cart-view { padding: 1.5rem 1.25rem; }
+  .detail-layout { grid-template-columns: 1fr; gap: 2rem; }
+  .cart-layout { grid-template-columns: 1fr; }
+  .order-summary { position: static; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">MAV<span>E</span></div>
+  <nav>
+    <a class="active" onclick="showView('products')">Collection</a>
+    <a onclick="showView('cart')">Cart</a>
+    <a>Journal</a>
+    <a>About</a>
+  </nav>
+  <button class="cart-trigger" onclick="showView('cart')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    Bag
+    <span class="cart-badge" id="cartCount">0</span>
+  </button>
+</header>
+
+<!-- PRODUCTS VIEW -->
+<div id="viewProducts">
+  <div class="hero">
+    <div>
+      <div class="hero-title">New<br><em>Arrivals</em><br>2026</div>
+    </div>
+    <div class="hero-meta">
+      <p style="margin-bottom:6px">Curated collection</p>
+      <strong id="heroCount">— 8 pieces</strong>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterCat('all',this)">All Pieces</button>
+    <button class="filter-btn" onclick="filterCat('Electronics',this)">Electronics</button>
+    <button class="filter-btn" onclick="filterCat('Clothing',this)">Clothing</button>
+    <button class="filter-btn" onclick="filterCat('Kitchen',this)">Kitchen</button>
+    <span class="item-count" id="filterCount">8 pieces</span>
+  </div>
+
+  <div class="grid-wrap">
+    <div class="product-grid" id="productGrid"></div>
+  </div>
+</div>
+
+<!-- DETAIL VIEW -->
+<div id="viewDetail" class="detail-view">
+  <button class="back-link" onclick="showView('products')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Back to collection
+  </button>
+  <div class="detail-layout">
+    <div>
+      <div class="detail-img-wrap" id="dImg"></div>
+    </div>
+    <div class="detail-info">
+      <div class="detail-cat" id="dCat"></div>
+      <div class="detail-name" id="dName"></div>
+      <div class="detail-price-row">
+        <div class="detail-price" id="dPrice"></div>
+        <div class="detail-rating">
+          <span class="stars-gold" id="dStars"></span>
+          <span id="dRating"></span>
+        </div>
+      </div>
+      <div class="detail-desc" id="dDesc"></div>
+      <div class="qty-label">Quantity</div>
+      <div class="qty-control">
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <div class="qty-num" id="qtyVal">1</div>
+        <button class="qty-btn" onclick="changeQty(+1)">+</button>
+      </div>
+      <button class="btn-primary" onclick="addFromDetail()">Add to Bag</button>
+      <div class="detail-specs" id="dSpecs"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CART VIEW -->
+<div id="viewCart" class="cart-view">
+  <button class="back-link" onclick="showView('products')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Continue shopping
+  </button>
+  <div class="cart-layout">
+    <div>
+      <div class="section-label">Your Bag</div>
+      <div id="cartItems"></div>
+    </div>
+    <div id="cartSummaryWrap"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span class="toast-dot"></span>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+const products = [
+  {id:1,name:'Wireless Headphones',cat:'Electronics',price:79.99,emoji:'🎧',rating:4.7,reviews:312,desc:'Premium over-ear headphones with active noise cancellation, 30-hour battery life, and a foldable design built for the modern traveller.',specs:{Brand:'Auri Sound',Weight:'285g',Battery:'30 hrs','Connection':'Bluetooth 5.3'}},
+  {id:2,name:'Running Sneakers',cat:'Clothing',price:54.99,emoji:'👟',rating:4.5,reviews:189,desc:'Ultralight breathable mesh construction with a dual-density midsole for all-day comfort. Engineered for performance, styled for the streets.',specs:{Material:'Mesh upper',Sole:'Rubber outsole',Fit:'True to size',Colours:'6 available'}},
+  {id:3,name:'Smart Watch',cat:'Electronics',price:129.99,emoji:'⌚',rating:4.8,reviews:540,desc:'A refined fitness companion — heart rate, GPS, sleep tracking and a 7-day battery wrapped in aerospace-grade aluminium.',specs:{Display:'AMOLED 1.4"',Battery:'7 days',Water:'50m rated',GPS:'Multi-band'}},
+  {id:4,name:'Coffee Maker',cat:'Kitchen',price:44.99,emoji:'☕',rating:4.4,reviews:98,desc:'12-cup programmable brewer with adjustable strength settings, a thermal carafe, and whisper-quiet operation.',specs:{Capacity:'12 cups',Carafe:'Thermal steel',Timer:'24h programmable',Filter:'Reusable mesh'}},
+  {id:5,name:'Backpack',cat:'Clothing',price:39.99,emoji:'🎒',rating:4.6,reviews:227,desc:'Water-resistant 30L daypack with a padded laptop sleeve, hidden pockets, and an ergonomic weight-distribution harness.',specs:{Capacity:'30 litres',Material:'840D nylon',Laptop:'Up to 16"',USB:'Pass-through port'}},
+  {id:6,name:'Bluetooth Speaker',cat:'Electronics',price:34.99,emoji:'🔊',rating:4.3,reviews:154,desc:'360° immersive sound in a palm-sized body. IPX5 waterproof, 12-hour playtime, and a passive radiator for deep bass.',specs:{Output:'20W RMS',Battery:'12 hrs','Water resist':'IPX5',Weight:'420g'}},
+  {id:7,name:'Air Fryer',cat:'Kitchen',price:89.99,emoji:'🍳',rating:4.9,reviews:673,desc:'5.5-litre digital air fryer with 8 smart presets and rapid air circulation that delivers crispy results using up to 80% less oil.',specs:{Capacity:'5.5 litres',Power:'1700W',Presets:'8 programs',Temp:'80–200 °C'}},
+  {id:8,name:'Sunglasses',cat:'Clothing',price:24.99,emoji:'🕶️',rating:4.2,reviews:87,desc:'UV400 polarised lenses in a lightweight TR90 wrap frame. Glare-free optics engineered for long days outdoors.',specs:{Lenses:'Polarised UV400',Frame:'TR90 nylon',Weight:'26g',Warranty:'2 years'}},
+];
+
+let cart={}, currentProduct=null, qty=1, activeFilter='all';
+
+function stars(r){const f=Math.round(r);return'★'.repeat(f)+'☆'.repeat(5-f);}
+
+function renderGrid(){
+  const list=activeFilter==='all'?products:products.filter(p=>p.cat===activeFilter);
+  document.getElementById('heroCount').textContent=`— ${list.length} piece${list.length!==1?'s':''}`;
+  document.getElementById('filterCount').textContent=`${list.length} piece${list.length!==1?'s':''}`;
+  document.getElementById('productGrid').innerHTML=list.map((p,i)=>`
+    <div class="product-card" style="animation-delay:${i*0.05}s" onclick="showDetail(${p.id})">
+      <div class="product-img">
+        <div class="product-img-inner">${p.emoji}</div>
+        <div class="product-tag">${p.cat}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-category">${p.cat}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-footer-row">
+          <div class="card-price">$${p.price.toFixed(2)}</div>
+          <div class="card-rating"><span class="stars-gold">${stars(p.rating)}</span> ${p.rating}</div>
+        </div>
+      </div>
+      <div class="card-actions">
+        <button class="btn-add" onclick="event.stopPropagation();addCart(${p.id},1)">Add to Bag</button>
+        <button class="btn-detail" onclick="event.stopPropagation();showDetail(${p.id})">View</button>
+      </div>
+    </div>`).join('');
+}
+
+function filterCat(cat,el){
+  activeFilter=cat;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderGrid();
+}
+
+function showDetail(id){
+  currentProduct=products.find(p=>p.id===id); qty=1;
+  document.getElementById('dImg').textContent=currentProduct.emoji;
+  document.getElementById('dCat').textContent=currentProduct.cat;
+  document.getElementById('dName').textContent=currentProduct.name;
+  document.getElementById('dPrice').textContent='$'+currentProduct.price.toFixed(2);
+  document.getElementById('dStars').textContent=stars(currentProduct.rating);
+  document.getElementById('dRating').textContent=`${currentProduct.rating} · ${currentProduct.reviews} reviews`;
+  document.getElementById('dDesc').textContent=currentProduct.desc;
+  document.getElementById('qtyVal').textContent=1;
+  const specs=currentProduct.specs||{};
+  document.getElementById('dSpecs').innerHTML=`<div style="font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem">Specifications</div>`+
+    Object.entries(specs).map(([k,v])=>`<div class="spec-row"><span class="spec-label">${k}</span><span class="spec-val">${v}</span></div>`).join('');
+  showView('detail');
+}
+
+function changeQty(d){qty=Math.max(1,qty+d);document.getElementById('qtyVal').textContent=qty;}
+function addFromDetail(){addCart(currentProduct.id,qty);}
+
+function addCart(id,q){
+  cart[id]=(cart[id]||0)+q;
+  updateCount(); toast('Added to bag');
+}
+
+function removeCart(id){
+  delete cart[id];
+  renderCart(); updateCount();
+}
+
+function updateCount(){
+  const n=Object.values(cart).reduce((a,b)=>a+b,0);
+  document.getElementById('cartCount').textContent=n;
+}
+
+function renderCart(){
+  const keys=Object.keys(cart);
+  if(!keys.length){
+    document.getElementById('cartItems').innerHTML='<div class="cart-empty">Your bag is empty.</div>';
+    document.getElementById('cartSummaryWrap').innerHTML='';
+    return;
+  }
+  document.getElementById('cartItems').innerHTML=keys.map((id,i)=>{
+    const p=products.find(x=>x.id==id), q=cart[id];
+    return `<div class="cart-item" style="animation-delay:${i*0.06}s">
+      <div class="ci-thumb">${p.emoji}</div>
+      <div>
+        <div class="ci-name">${p.name}</div>
+        <div class="ci-cat">${p.cat}</div>
+        <div class="ci-qty">Qty ${q}</div>
+      </div>
+      <div class="ci-right">
+        <div class="ci-price">$${(p.price*q).toFixed(2)}</div>
+        <button class="ci-remove" onclick="removeCart(${id})">Remove</button>
+      </div>
+    </div>`;
+  }).join('');
+  const sub=keys.reduce((s,id)=>s+products.find(x=>x.id==id).price*cart[id],0);
+  const ship=sub>80?0:9.99, tax=sub*.08, total=sub+ship+tax;
+  document.getElementById('cartSummaryWrap').innerHTML=`
+    <div class="order-summary">
+      <div class="summary-title">Order Summary</div>
+      <div class="summary-line"><span class="label">Subtotal</span><span class="val">$${sub.toFixed(2)}</span></div>
+      <div class="summary-line"><span class="label">Shipping</span><span class="val">${ship===0?'Complimentary':'$'+ship.toFixed(2)}</span></div>
+      <div class="summary-line"><span class="label">Tax (8%)</span><span class="val">$${tax.toFixed(2)}</span></div>
+      <div class="summary-total"><span class="label">Total</span><span class="val">$${total.toFixed(2)}</span></div>
+      ${sub<80?`<div class="shipping-note">Add $${(80-sub).toFixed(2)} more for complimentary shipping</div>`:'<div class="shipping-note">You qualify for complimentary shipping</div>'}
+      <button class="btn-primary">Proceed to Checkout</button>
+    </div>`;
+}
+
+function showView(v){
+  document.getElementById('viewProducts').style.display=v==='products'?'block':'none';
+  document.getElementById('viewDetail').style.display=v==='detail'?'block':'none';
+  document.getElementById('viewCart').style.display=v==='cart'?'block':'none';
+  if(v==='cart')renderCart();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+renderGrid();
+</script>
+</body>
+</html>
